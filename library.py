@@ -76,7 +76,7 @@ def main():
             
         print(result)
     else:
-        print(f"Неизвестное действие: {action}")
+        raise InvalidCommandError(f"Неизвестное действие: {action}")
 
 if __name__ == "__main__":
     try:
