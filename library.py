@@ -1,4 +1,7 @@
-books = {
+import sys
+
+
+books: dict[str, str] = {
     '1984': 'Джордж Оруэлл',
     'Скотный двор': 'Джордж Оруэлл',
     'Мастер и Маргарита': 'Михаил Булгаков',
@@ -6,7 +9,59 @@ books = {
     'Преступление и наказание': 'Фёдор Достоевский',
 }
 
-books_name = list(books.keys())
-print(f"Books list: {books_name}")
-authors = list(set(books.values()))
-print(f"Unique authors: {authors}")
+
+def main():
+    # Проверяем, передан ли основной параметр action
+    if len(sys.argv) < 2:
+        print("Ошибка: укажите действие ('filter' или 'sort').")
+        return
+
+    action = sys.argv[1]
+
+    if action == "filter":
+        if len(sys.argv) < 3:
+            print("Ошибка: укажите критерий фильтрации (например, имя автора или название).")
+            return
+        
+        query = sys.argv[2].lower()
+        
+        # Фильтруем элементы словаря (пары книга, автор) по вхождению подстроки
+        filtered_items = filter(
+            lambda item: query in item[0].lower() or query in item[1].lower(),
+            books.items()
+        )
+        
+        # Формируем список строк с помощью map
+        result = list(map(lambda item: f"{item[0]} — {item[1]}", filtered_items))
+        print(result)
+
+    elif action == "sort":
+        if len(sys.argv) < 3 or sys.argv[2] not in ("book", "author"):
+            print("Ошибка: укажите параметр сортировки ('book' или 'author').")
+            return
+            
+        sort_by = sys.argv[2]
+        
+        # Сначала готовим список строк "Книга — Автор" с помощью map
+        formatted_books = list(map(lambda item: f"{item[0]} — {item[1]}", books.items()))
+        
+        # Сортируем подготовленный список строк
+        if sort_by == "book":
+            # Сортировка по названию книги (левая часть до " — ")
+            result = sorted(formatted_books, key=lambda s: s.split(" — ")[0])
+        else:
+            # Сортировка по автору (правая часть после " — ")
+            result = sorted(formatted_books, key=lambda s: s.split(" — ")[1])
+            
+        print(result)
+
+    else:
+        print(f"Неизвестное действие: {action}")
+
+if __name__ == "__main__":
+    main()
+
+# books_name: list[str] = list(books.keys())
+# print(f"Books list: {books_name}")
+# authors = list(set(books.values()))
+# print(f"Unique authors: {authors}")
