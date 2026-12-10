@@ -1,5 +1,31 @@
 import sys
 
+# 1. Базовый класс для всех ошибок фильтрации и сортировки
+class QueryValidationError(Exception):
+    """Базовый класс ошибки при обработке запроса."""
+    pass
+
+
+# 2. Дочерние классы конкретных ошибок
+class EmptyFilterTextError(QueryValidationError):
+    """Ошибка: не передан текст фильтра."""
+    def __init__(self, message="Не передан текст фильтра"):
+        super().__init__(message)
+
+
+class InvalidCommandError(QueryValidationError):
+    """Ошибка: передана кривая команда."""
+    def __init__(self, command=""):
+        message = f"Передана кривая команда: '{command}'" if command else "Передана кривая команда"
+        super().__init__(message)
+
+
+class InvalidSortParamError(QueryValidationError):
+    """Ошибка: передан кривой параметр сортировки."""
+    def __init__(self, sort_param=""):
+        message = f"Передан кривой параметр сортировки: '{sort_param}'" if sort_param else "Передан кривой параметр сортировки"
+        super().__init__(message)
+
 
 books: dict[str, str] = {
     '1984': 'Джордж Оруэлл',
@@ -13,16 +39,13 @@ books: dict[str, str] = {
 def main():
     # Проверяем, передан ли основной параметр action
     if len(sys.argv) < 2:
-        print("Ошибка: укажите действие ('filter' или 'sort').")
-        return
-
+        raise InvalidCommandError
+    
     action = sys.argv[1]
 
     if action == "filter":
         if len(sys.argv) < 3:
-            print("Ошибка: укажите критерий фильтрации (например, имя автора или название).")
-            return
-        
+            raise EmptyFilterTextError        
         query = sys.argv[2].lower()
         
         # Фильтруем элементы словаря (пары книга, автор) по вхождению подстроки
@@ -37,9 +60,7 @@ def main():
 
     elif action == "sort":
         if len(sys.argv) < 3 or sys.argv[2] not in ("book", "author"):
-            print("Ошибка: укажите параметр сортировки ('book' или 'author').")
-            return
-            
+            raise InvalidSortParamError            
         sort_by = sys.argv[2]
         
         # Сначала готовим список строк "Книга — Автор" с помощью map
@@ -54,12 +75,24 @@ def main():
             result = sorted(formatted_books, key=lambda s: s.split(" — ")[1])
             
         print(result)
-
     else:
         print(f"Неизвестное действие: {action}")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except EmptyFilterTextError as exc:
+        print(exc)
+    except InvalidCommandError as exc:
+        print(exc)
+    except InvalidSortParamError as exc:
+        print(exc)
+
+
+
+
+
+
 
 # books_name: list[str] = list(books.keys())
 # print(f"Books list: {books_name}")
