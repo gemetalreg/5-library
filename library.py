@@ -44,7 +44,7 @@ def main():
     action = sys.argv[1]
 
     if action == "filter":
-        if len(sys.argv) < 3:
+        if len(sys.argv) < 3 or not sys.argv[2].strip():
             raise EmptyFilterTextError        
         query = sys.argv[2].lower()
         
@@ -76,7 +76,7 @@ def main():
             
         print(result)
     else:
-        raise InvalidCommandError(f"Неизвестное действие: {action}")
+        raise InvalidCommandError(action)
 
 if __name__ == "__main__":
     try:
@@ -87,7 +87,8 @@ if __name__ == "__main__":
         print(exc)
     except InvalidSortParamError as exc:
         print(exc)
-
+    except QueryValidationError as exc:
+        print(exc)
 
 
 
